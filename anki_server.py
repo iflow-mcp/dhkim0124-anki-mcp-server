@@ -1,12 +1,16 @@
 from typing import Any, List
 import httpx
+import os
 from mcp.server.fastmcp import FastMCP
 
 # Initialize the MCP server
 mcp = FastMCP("anki-mcp-server")
 
 # Constants for AnkiConnect API communication
-ANKI_CONNECT_URL = "http://localhost:8765"
+ANKI_CONNECT_URL = os.environ.get("ANKI_CONNECT_URL", "http://localhost:8765")
+
+# Test mode flag - if set to 'true', return mock data
+TEST_MODE = os.environ.get("MCP_TEST_MODE", "false").lower() == "true"
 
 
 async def request_anki(action: str, **params) -> Any:
@@ -16,6 +20,15 @@ async def request_anki(action: str, **params) -> Any:
         action: The action to perform
         **params: Additional parameters for the action
     """
+    if TEST_MODE:
+        # Return mock data for testing purposes
+        if action == "deckNames":
+            return ["Default", "Japanese", "English", "History"]
+        elif action == "addNote":
+            return 1234567890  # Mock note ID
+        else:
+            return "Mock result"
+
     request_data = {"action": action, "version": 6, "params": params}
 
     async with httpx.AsyncClient() as client:
@@ -77,10 +90,14 @@ async def get_decks() -> str:
         return f"Failed to get deck list: {decks}"
 
 
-# Start the server when this script is run directly
-if __name__ == "__main__":
+def main():
+    """Main entry point for the MCP server."""
     import os
 
-    transport = os.environ.get("MCP_TRANSPORT", "http")
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
     # Use stdio transport for Smithery deployment
-    mcp.start(transport=transport)
+    mcp.run(transport=transport)
+
+# Start the server when this script is run directly
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 [project]
-name = "anki-mcp-server"
+name = "iflow-mcp_dhkim0124_anki-mcp-server"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -8,3 +8,6 @@ dependencies = [
     "httpx>=0.28.1",
     "mcp[cli]>=1.6.0",
 ]
+
+[project.scripts]
+anki-mcp-server = "anki_server:main"
